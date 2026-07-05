@@ -1,5 +1,6 @@
 package com.cmarfil.mortalgolems.mixin;
 
+import com.cmarfil.mortalgolems.GolemAgingTracker;
 import com.cmarfil.mortalgolems.MortalGolemsConfig;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,12 +13,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.UUID;
+
 /**
- * Mixin sobre LivingEntity para la lógica de degradación por vejez.
+ * Mixin sobre LivingEntity para la degradación temporal de Iron Golems.
  *
- * Necesario porque IronGolem no sobrescribe tick() en MC 26.2,
- * así que no podemos inyectar tick() directamente en IronGolem.
- * Usamos instanceof para filtrar solo Iron Golems.
+ * Necesario porque IronGolem no sobrescribe tick() en MC 26.2.
+ * Usa GolemAgingTracker (static map) para el estado — sin referencias
+ * cruzadas a otros mixins.
  *
  * @author cmarfil
  */
@@ -35,72 +38,58 @@ public abstract class LivingEntityAgingMixin {
 
         MortalGolemsConfig config = MortalGolemsConfig.get();
 
-        // Si la degradación está desactivada, no hacer nada
         if (!config.enableAging) {
             return;
         }
 
-        // Solo procesar en el servidor
         if (self.level().isClientSide()) {
             return;
         }
 
-        // Acceder al estado del IronGolemMixin
-        IronGolemMixin golemData = (IronGolemMixin) (Object) self;
+        UUID id = self.getUUID();
 
-        // Inicializar lastUpdateWorldTime si es un golem nuevo o migrado
-        if (golemData.mortalGolems$getLastUpdateWorldTime() < 0) {
-            golemData.mortalGolems$setLastUpdateWorldTime(self.level().getGameTime());
+        // Inicializar si es un golem nuevo
+        long lastUpdate = GolemAgingTracker.getLastUpdate(id);
+        if (lastUpdate < 0) {
+            GolemAgingTracker.setLastUpdate(id, self.level().getGameTime());
             return;
         }
 
-        // Comprobación cada N ticks (configurable)
-        int counter = golemData.mortalGolems$getTickCounter() + 1;
+        // Check cada N ticks (configurable)
+        int counter = GolemAgingTracker.getTickCounter(id) + 1;
         if (counter < config.checkIntervalTicks) {
-            golemData.mortalGolems$setTickCounter(counter);
+            GolemAgingTracker.setTickCounter(id, counter);
             return;
         }
-        golemData.mortalGolems$setTickCounter(0);
+        GolemAgingTracker.setTickCounter(id, 0);
 
-        // Calcular tiempo transcurrido
+        // Calcular días transcurridos
         long currentTime = self.level().getGameTime();
-        long deltaTicks = currentTime - golemData.mortalGolems$getLastUpdateWorldTime();
-
-        // Calcular días completos transcurridos
+        long deltaTicks = currentTime - lastUpdate;
         int missedDays = (int) (deltaTicks / TICKS_PER_DAY);
 
         if (missedDays >= 1) {
-            // Limitar catch-up (configurable)
             int effectiveDays = Math.min(missedDays, config.maxCatchupDays);
-
-            // Aplicar daño por degradación (configurable)
             float damage = effectiveDays * config.damagePerDay;
             self.hurt(self.damageSources().generic(), damage);
 
-            // Efecto visual: partículas de bloque de hierro rompiéndose
+            // Partículas de hierro rompiéndose
             if (self.level() instanceof ServerLevel serverLevel) {
                 BlockParticleOption particleData = new BlockParticleOption(
                         ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState());
 
                 for (int i = 0; i < effectiveDays * 5; i++) {
-                    double offsetX = (self.getRandom().nextDouble() - 0.5) * self.getBbWidth();
-                    double offsetY = self.getRandom().nextDouble() * self.getBbHeight();
-                    double offsetZ = (self.getRandom().nextDouble() - 0.5) * self.getBbWidth();
+                    double ox = (self.getRandom().nextDouble() - 0.5) * self.getBbWidth();
+                    double oy = self.getRandom().nextDouble() * self.getBbHeight();
+                    double oz = (self.getRandom().nextDouble() - 0.5) * self.getBbWidth();
 
-                    serverLevel.sendParticles(
-                            particleData,
-                            self.getX() + offsetX,
-                            self.getY() + offsetY,
-                            self.getZ() + offsetZ,
-                            3, 0.1, 0.1, 0.1, 0.05
-                    );
+                    serverLevel.sendParticles(particleData,
+                            self.getX() + ox, self.getY() + oy, self.getZ() + oz,
+                            3, 0.1, 0.1, 0.1, 0.05);
                 }
             }
 
-            // Actualizar tiempo: sumar solo los días procesados (conserva resto)
-            golemData.mortalGolems$setLastUpdateWorldTime(
-                golemData.mortalGolems$getLastUpdateWorldTime() + (long) effectiveDays * TICKS_PER_DAY
-            );
+            GolemAgingTracker.setLastUpdate(id, lastUpdate + (long) effectiveDays * TICKS_PER_DAY);
         }
     }
 }
