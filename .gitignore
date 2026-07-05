@@ -1,40 +1,22 @@
-# gradle
-
-.gradle/
+# Build output
 build/
-out/
-classes/
+run/
 
-# eclipse
-
-*.launch
-
-# idea
-
+# IDE
 .idea/
 *.iml
 *.ipr
 *.iws
-
-# vscode
-
-.settings/
 .vscode/
-bin/
-.classpath
-.project
 
-# macos
+# Gradle
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
 
-*.DS_Store
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
 
-# fabric
-
-run/
-
-# java
-
-hs_err_*.log
-replay_*.log
-*.hprof
-*.jfr
+# Fabric
+remappedSrc/
