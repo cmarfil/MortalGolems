@@ -5,12 +5,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Almacén estático del estado de degradación de cada Iron Golem.
+ * Static store for each Iron Golem's aging degradation state.
  *
- * Evita referencias cruzadas entre mixins (IronGolemMixin y LivingEntityAgingMixin
- * no pueden referenciarse mutuamente porque apuntan a clases distintas).
+ * Avoids cross-references between mixins (IronGolemMixin and LivingEntityAgingMixin
+ * cannot reference each other because they target different classes).
  *
- * Los datos se sincronizan con NBT via IronGolemMixin (save/load).
+ * Data is synced with NBT via IronGolemMixin (save/load).
  *
  * @author cmarfil
  */

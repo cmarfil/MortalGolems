@@ -11,11 +11,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Configuración del mod Mortal Golems.
+ * Mortal Golems configuration.
  *
- * Se persiste como JSON en config/mortal_golems.json.
- * Si el archivo no existe, se crea con valores por defecto.
- * Para cambiar valores: editar el JSON y reiniciar el servidor/cliente.
+ * Persisted as JSON in config/mortal_golems.json.
+ * If the file does not exist, it is created with default values.
+ * To change values: edit the JSON and restart the server/client,
+ * or use /mortalgolems reload.
  *
  * @author cmarfil
  */
@@ -27,26 +28,26 @@ public class MortalGolemsConfig {
     // ── Singleton ──────────────────────────────────────────────────────
     private static MortalGolemsConfig INSTANCE;
 
-    // ── Valores configurables ──────────────────────────────────────────
-    /** Daño aplicado por cada día in-game transcurrido */
+    // ── Configurable values ───────────────────────────────────────────
+    /** Damage applied per in-game day elapsed */
     public float damagePerDay = 4.0F;
 
-    /** Máximo de días acumulados al recargar un chunk (evita muerte instantánea) */
+    /** Maximum accumulated days when reloading a chunk (prevents instant death) */
     public int maxCatchupDays = 5;
 
-    /** Intervalo de comprobación en ticks (20 = 1 segundo real) */
+    /** Check interval in ticks (20 = 1 real second) */
     public int checkIntervalTicks = 20;
 
-    /** Si es true, se eliminan al iron_golem de fall_damage_immune (requiere restart) */
+    /** If true, removes iron_golem from fall_damage_immune (requires restart) */
     public boolean enableFallDamage = true;
 
-    /** Si es true, los golems pierden aire bajo el agua y se ahogan */
+    /** If true, golems lose air underwater and drown */
     public boolean enableDrowning = true;
 
-    /** Si es true, se aplica el sistema de degradación por vejez */
+    /** If true, the aging degradation system is active */
     public boolean enableAging = true;
 
-    // ── Carga / Guardado ───────────────────────────────────────────────
+    // ── Load / Save ───────────────────────────────────────────────────
 
     public static MortalGolemsConfig get() {
         if (INSTANCE == null) {
@@ -63,14 +64,14 @@ public class MortalGolemsConfig {
             try {
                 String json = Files.readString(configFile);
                 MortalGolemsConfig config = GSON.fromJson(json, MortalGolemsConfig.class);
-                LOGGER.info("[Mortal Golems] Config cargada desde {}", configFile);
+                LOGGER.info("[Mortal Golems] Config loaded from {}", configFile);
                 return config;
             } catch (Exception e) {
-                LOGGER.error("[Mortal Golems] Error leyendo config, usando valores por defecto", e);
+                LOGGER.error("[Mortal Golems] Error reading config, using defaults", e);
             }
         }
 
-        // Crear config por defecto
+        // Create default config
         MortalGolemsConfig config = new MortalGolemsConfig();
         config.save();
         return config;
@@ -82,22 +83,22 @@ public class MortalGolemsConfig {
 
         try {
             Files.writeString(configFile, GSON.toJson(this));
-            LOGGER.info("[Mortal Golems] Config guardada en {}", configFile);
+            LOGGER.info("[Mortal Golems] Config saved to {}", configFile);
         } catch (IOException e) {
-            LOGGER.error("[Mortal Golems] Error guardando config", e);
+            LOGGER.error("[Mortal Golems] Error saving config", e);
         }
     }
 
     /**
-     * Fuerza la recarga de la configuración desde disco.
+     * Forces config reload from disk.
      */
     public static void reload() {
-        INSTANCE = null; // Forzar recarga en el próximo get()
+        INSTANCE = null;
     }
 
     /**
-     * Calcula la esperanza de vida estimada en días in-game.
-     * Iron Golem tiene 100 HP base.
+     * Estimates lifespan in in-game days.
+     * Iron Golem has 100 HP base.
      */
     public float estimatedLifespanDays() {
         return damagePerDay > 0 ? 100.0F / damagePerDay : Float.POSITIVE_INFINITY;

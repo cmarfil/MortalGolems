@@ -7,20 +7,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Mortal Golems — Mod principal.
+ * Mortal Golems — Main mod entry point.
  *
- * Modifica el comportamiento de los Iron Golems vanilla para que no sean inmortales.
- * Los golems serán vulnerables al entorno (caída, ahogamiento) y se degradarán
- * con el tiempo, obligando a los jugadores a hacerles mantenimiento con lingotes de hierro.
+ * Modifies vanilla Iron Golem behavior so they are no longer immortal.
+ * Golems become vulnerable to the environment (fall damage, drowning) and degrade
+ * over time, forcing players to maintain them with iron ingots.
  *
- * Mecánicas:
- * - Daño por caída (como un mob estándar)
- * - Ahogamiento bajo el agua
- * - Degradación por vejez: configurable, por defecto 4 HP/día (25 días de vida)
- * - Catch-up logic: si un chunk se descarga, el daño acumulado se aplica al recargar
+ * Mechanics:
+ * - Fall damage (like a standard mob)
+ * - Drowning underwater
+ * - Aging degradation: configurable, defaults to 4 HP/day (25 day lifespan)
+ * - Catch-up logic: if a chunk unloads, accumulated damage is applied on reload
  *
- * Configuración: config/mortal_golems.json
- * Comando: /mortalgolems [scan|reload]
+ * Configuration: config/mortal_golems.json
+ * Command: /mortalgolems [scan|reload]
  *
  * @author cmarfil
  */
@@ -30,15 +30,15 @@ public class MortalGolems implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		// Cargar configuración
+		// Load configuration
 		MortalGolemsConfig config = MortalGolemsConfig.get();
-		LOGGER.info("[Mortal Golems] Mod cargado. Los Iron Golems ahora son mortales.");
-		LOGGER.info("[Mortal Golems] Config: daño/día={}, catch-up={}d, vida~{}d",
+		LOGGER.info("[Mortal Golems] Mod loaded. Iron Golems are now mortal.");
+		LOGGER.info("[Mortal Golems] Config: damage/day={}, catch-up={}d, lifespan~{}d",
 			config.damagePerDay, config.maxCatchupDays,
 			String.format("%.0f", config.estimatedLifespanDays()));
 
-		// Registrar comando /mortalgolems
+		// Register /mortalgolems command
 		CommandRegistrationCallback.EVENT.register(MortalGolemsCommand::register);
-		LOGGER.info("[Mortal Golems] Comando /mortalgolems registrado.");
+		LOGGER.info("[Mortal Golems] Command /mortalgolems registered.");
 	}
 }

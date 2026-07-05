@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Mixin sobre IronGolem para:
- * - Ahogamiento (decreaseAirSupply)
- * - Persistencia NBT del estado de degradación (save/load)
+ * Mixin on IronGolem for:
+ * - Drowning (decreaseAirSupply)
+ * - NBT persistence of aging state (save/load)
  *
  * @author cmarfil
  */
@@ -26,7 +26,7 @@ public abstract class IronGolemMixin {
     private static final String NBT_KEY = "MortalGolems_LastUpdateTime";
 
     // ════════════════════════════════════════════════════════════════════
-    // AHOGAMIENTO
+    // DROWNING
     // ════════════════════════════════════════════════════════════════════
 
     @Inject(method = "decreaseAirSupply", at = @At("HEAD"), cancellable = true)
@@ -37,7 +37,7 @@ public abstract class IronGolemMixin {
     }
 
     // ════════════════════════════════════════════════════════════════════
-    // PERSISTENCIA NBT
+    // NBT PERSISTENCE
     // ════════════════════════════════════════════════════════════════════
 
     @Inject(method = "addAdditionalSaveData", at = @At("RETURN"))

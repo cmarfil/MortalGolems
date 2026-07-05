@@ -16,11 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.UUID;
 
 /**
- * Mixin sobre LivingEntity para la degradación temporal de Iron Golems.
+ * Mixin on LivingEntity for Iron Golem aging degradation.
  *
- * Necesario porque IronGolem no sobrescribe tick() en MC 26.2.
- * Usa GolemAgingTracker (static map) para el estado — sin referencias
- * cruzadas a otros mixins.
+ * Required because IronGolem does not override tick() in MC 26.2.
+ * Uses GolemAgingTracker (static map) for state — no cross-mixin references.
  *
  * @author cmarfil
  */
@@ -31,7 +30,7 @@ public abstract class LivingEntityAgingMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void mortalGolems$agingTick(CallbackInfo ci) {
-        // Solo procesar Iron Golems
+        // Only process Iron Golems
         if (!((Object) this instanceof IronGolem self)) {
             return;
         }
@@ -48,14 +47,14 @@ public abstract class LivingEntityAgingMixin {
 
         UUID id = self.getUUID();
 
-        // Inicializar si es un golem nuevo
+        // Initialize if this is a new or migrated golem
         long lastUpdate = GolemAgingTracker.getLastUpdate(id);
         if (lastUpdate < 0) {
             GolemAgingTracker.setLastUpdate(id, self.level().getGameTime());
             return;
         }
 
-        // Check cada N ticks (configurable)
+        // Check every N ticks (configurable)
         int counter = GolemAgingTracker.getTickCounter(id) + 1;
         if (counter < config.checkIntervalTicks) {
             GolemAgingTracker.setTickCounter(id, counter);
@@ -63,7 +62,7 @@ public abstract class LivingEntityAgingMixin {
         }
         GolemAgingTracker.setTickCounter(id, 0);
 
-        // Calcular días transcurridos
+        // Calculate elapsed days
         long currentTime = self.level().getGameTime();
         long deltaTicks = currentTime - lastUpdate;
         int missedDays = (int) (deltaTicks / TICKS_PER_DAY);
@@ -73,7 +72,7 @@ public abstract class LivingEntityAgingMixin {
             float damage = effectiveDays * config.damagePerDay;
             self.hurt(self.damageSources().generic(), damage);
 
-            // Partículas de hierro rompiéndose
+            // Iron block breaking particles
             if (self.level() instanceof ServerLevel serverLevel) {
                 BlockParticleOption particleData = new BlockParticleOption(
                         ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState());
