@@ -1,5 +1,6 @@
 package com.cmarfil.mortalgolems.mixin;
 
+import com.cmarfil.mortalgolems.MortalGolemsConfig;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -23,32 +24,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 2. Ahogamiento: el IronGolem vanilla sobrescribe decreaseAirSupply() para
  *    devolver el aire sin decrementar. Este mixin restaura el decremento
  *    estándar (air - 1) para que el golem pierda aire y se ahogue.
- * 3. Degradación temporal: 4 HP/día in-game con catch-up logic.
- *    - Esperanza de vida: 25 días in-game (~8.3 horas reales)
- *    - Curación: lingotes de hierro (comportamiento vanilla)
- *    - Catch-up: máximo 5 días acumulados al recargar chunk
+ * 3. Degradación temporal: configurable via mortal_golems.json.
+ *    Valores por defecto: 4 HP/día, catch-up 5 días, check cada 20 ticks.
  *
  * @author cmarfil
  */
 @Mixin(IronGolem.class)
 public abstract class IronGolemMixin {
 
-    // ── Constantes de degradación ──────────────────────────────────────
+    // ── Constantes ─────────────────────────────────────────────────────
     /** Ticks por día in-game de Minecraft */
     @Unique
     private static final long TICKS_PER_DAY = 24000L;
-
-    /** Daño genérico por cada día transcurrido (100 HP / 25 días = 4 HP/día) */
-    @Unique
-    private static final float DAMAGE_PER_DAY = 4.0F;
-
-    /** Máximo de días acumulados para evitar muerte instantánea tras largo offline */
-    @Unique
-    private static final int MAX_CATCHUP_DAYS = 5;
-
-    /** Intervalo de comprobación en ticks (20 ticks = 1 segundo real) */
-    @Unique
-    private static final int CHECK_INTERVAL = 20;
 
     /** Clave NBT para persistir el tiempo de última actualización */
     @Unique
@@ -71,10 +58,13 @@ public abstract class IronGolemMixin {
      * El IronGolem vanilla sobrescribe decreaseAirSupply(int air) para devolver
      * 'air' sin cambios, haciendo que nunca pierda aire bajo el agua.
      * Este mixin cancela esa inmunidad y aplica el decremento estándar (air - 1).
+     * Controlado por config: enableDrowning.
      */
     @Inject(method = "decreaseAirSupply", at = @At("HEAD"), cancellable = true)
     private void mortalGolems$enableDrowning(int air, CallbackInfoReturnable<Integer> cir) {
-        cir.setReturnValue(air - 1);
+        if (MortalGolemsConfig.get().enableDrowning) {
+            cir.setReturnValue(air - 1);
+        }
     }
 
     // ════════════════════════════════════════════════════════════════════
@@ -103,14 +93,18 @@ public abstract class IronGolemMixin {
 
     /**
      * Sistema de degradación temporal con catch-up logic.
-     *
-     * Se ejecuta cada 20 ticks (1 segundo real). Calcula cuántos días in-game
-     * han pasado desde la última actualización y aplica el daño acumulado,
-     * con un tope de 5 días para evitar muerte instantánea tras largos periodos
-     * con el chunk descargado.
+     * Todos los valores se leen de la configuración del mod.
+     * Controlado por config: enableAging, damagePerDay, maxCatchupDays, checkIntervalTicks.
      */
     @Inject(method = "tick", at = @At("TAIL"))
     private void mortalGolems$agingTick(CallbackInfo ci) {
+        MortalGolemsConfig config = MortalGolemsConfig.get();
+
+        // Si la degradación está desactivada, no hacer nada
+        if (!config.enableAging) {
+            return;
+        }
+
         IronGolem self = (IronGolem) (Object) this;
 
         // Solo procesar en el servidor
@@ -124,9 +118,9 @@ public abstract class IronGolemMixin {
             return;
         }
 
-        // Comprobación cada CHECK_INTERVAL ticks (1 segundo)
+        // Comprobación cada N ticks (configurable)
         this.mortalGolems$tickCounter++;
-        if (this.mortalGolems$tickCounter < CHECK_INTERVAL) {
+        if (this.mortalGolems$tickCounter < config.checkIntervalTicks) {
             return;
         }
         this.mortalGolems$tickCounter = 0;
@@ -139,11 +133,11 @@ public abstract class IronGolemMixin {
         int missedDays = (int) (deltaTicks / TICKS_PER_DAY);
 
         if (missedDays >= 1) {
-            // Limitar a MAX_CATCHUP_DAYS para evitar muerte instantánea
-            int effectiveDays = Math.min(missedDays, MAX_CATCHUP_DAYS);
+            // Limitar catch-up (configurable)
+            int effectiveDays = Math.min(missedDays, config.maxCatchupDays);
 
-            // Aplicar daño por degradación
-            float damage = effectiveDays * DAMAGE_PER_DAY;
+            // Aplicar daño por degradación (configurable)
+            float damage = effectiveDays * config.damagePerDay;
             self.hurt(self.damageSources().generic(), damage);
 
             // Efecto visual: partículas de bloque de hierro rompiéndose
