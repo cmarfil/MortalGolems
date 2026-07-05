@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Mixin que modifica el comportamiento de los Iron Golems para hacerlos mortales.
@@ -19,8 +20,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Cambios implementados:
  * 1. Daño por caída: se gestiona via data tag override (no mixin), quitando
  *    al iron_golem de la tag "fall_damage_immune".
- * 2. Ahogamiento: en MC 26.2, los Iron Golems ya NO están en la tag
- *    "can_breathe_under_water", así que se ahogan por defecto.
+ * 2. Ahogamiento: el IronGolem vanilla sobrescribe decreaseAirSupply() para
+ *    devolver el aire sin decrementar. Este mixin restaura el decremento
+ *    estándar (air - 1) para que el golem pierda aire y se ahogue.
  * 3. Degradación temporal: 4 HP/día in-game con catch-up logic.
  *    - Esperanza de vida: 25 días in-game (~8.3 horas reales)
  *    - Curación: lingotes de hierro (comportamiento vanilla)
@@ -60,6 +62,20 @@ public abstract class IronGolemMixin {
     /** Contador de ticks para la comprobación periódica */
     @Unique
     private int mortalGolems$tickCounter = 0;
+
+    // ════════════════════════════════════════════════════════════════════
+    // AHOGAMIENTO
+    // ════════════════════════════════════════════════════════════════════
+
+    /**
+     * El IronGolem vanilla sobrescribe decreaseAirSupply(int air) para devolver
+     * 'air' sin cambios, haciendo que nunca pierda aire bajo el agua.
+     * Este mixin cancela esa inmunidad y aplica el decremento estándar (air - 1).
+     */
+    @Inject(method = "decreaseAirSupply", at = @At("HEAD"), cancellable = true)
+    private void mortalGolems$enableDrowning(int air, CallbackInfoReturnable<Integer> cir) {
+        cir.setReturnValue(air - 1);
+    }
 
     // ════════════════════════════════════════════════════════════════════
     // PERSISTENCIA NBT (ValueOutput / ValueInput en MC 26.2)
