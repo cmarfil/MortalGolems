@@ -33,7 +33,6 @@ public class MortalGolemsCommand {
 
         dispatcher.register(
             Commands.literal("mortalgolems")
-                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .executes(MortalGolemsCommand::showStatus)
                 .then(Commands.literal("scan")
                     .executes(MortalGolemsCommand::scanGolems))
