@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "mortal_golems",
+	"version": "${version}",
+	"name": "Mortal Golems",
+	"description": "Los Iron Golems ya no son inmortales. Se degradan con el tiempo y son vulnerables al entorno. Requieren mantenimiento con lingotes de hierro.",
+	"authors": [
+		"cmarfil"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"icon": "assets/mortal_golems/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.cmarfil.mortalgolems.MortalGolems"
+		]
+	},
+	"mixins": [
+		"mortal_golems.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

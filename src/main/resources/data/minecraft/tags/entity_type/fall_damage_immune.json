@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:iron_golem",
+      "required": false
+    }
+  ],
+  "remove": [
+    "minecraft:iron_golem"
+  ]
+}
