@@ -1,12 +1,27 @@
+<p align="center">
+  <img src="images/banner.jpg" alt="Mortal Golems Banner" width="100%">
+</p>
+
+<p align="center">
+  <img src="images/icon.jpg" alt="Mortal Golems Icon" width="150">
+</p>
+
+<p align="center">
+  <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-26.2-green?logo=minecraft" alt="Minecraft"></a>
+  <a href="https://fabricmc.net/"><img src="https://img.shields.io/badge/Fabric_Loader-0.19.3-blue" alt="Fabric"></a>
+  <a href="https://modrinth.com/mod/fabric-api"><img src="https://img.shields.io/badge/Fabric_API-0.154.0-blue" alt="Fabric API"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="License"></a>
+</p>
+
 # Mortal Golems
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.2-green?logo=minecraft)](https://www.minecraft.net/)
-[![Fabric](https://img.shields.io/badge/Fabric_Loader-0.19.3-blue)](https://fabricmc.net/)
-[![Fabric API](https://img.shields.io/badge/Fabric_API-0.154.0-blue)](https://modrinth.com/mod/fabric-api)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-[![CurseForge](https://img.shields.io/badge/CurseForge-Mortal_Golems-orange?logo=curseforge)](https://www.curseforge.com/)
+**Iron Golems are no longer immortal.**
 
-**Iron Golems are no longer immortal.** This server-side Fabric mod makes Iron Golems vulnerable to the environment and introduces aging degradation, turning them from permanent guardians into resources that require maintenance.
+In vanilla Minecraft, Iron Golems are practically indestructible — they don't drown, they're immune to fall damage, and they never age. This leads to a common server problem: **dozens of forgotten golems accumulate underwater, in caves, or in inaccessible places**, slowly overloading the server with useless entities that never despawn. Your iron farms keep spawning golems that get trapped and pile up forever, eating server resources for nothing.
+
+**Mortal Golems fixes this.** Golems now degrade over time, drown underwater, and take fall damage like any other mob. They become a resource that requires active maintenance — repair them with iron ingots, or let them rust away. No more immortal iron statues clogging up your world.
+
+---
 
 ## Features
 
@@ -82,7 +97,7 @@ A: Yes. Mortal Golems uses standard Fabric mixins and data-driven tags. It shoul
 ## Building from Source
 
 ```bash
-git clone https://github.com/Cmarfil/MortalGolems.git
+git clone https://github.com/cmarfil/MortalGolems.git
 cd MortalGolems
 ./gradlew build
 ```
@@ -95,4 +110,4 @@ This project is licensed under the MIT License — see [LICENSE](LICENSE) for de
 
 ## Author
 
-**cmarfil**
+**cmarfil** — [GitHub](https://github.com/cmarfil)
